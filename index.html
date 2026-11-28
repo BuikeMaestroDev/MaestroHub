@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B7A4B">
+<title>MaestroHub – Find trusted help near you</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#F3F6F4;--surface:#fff;--ink:#10231C;--muted:#5B6E66;--line:#DCE5E0;--green:#0B7A4B;--onGreen:#fff;--gold:#F4B400;--chip:#E6EFEA;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0C1713;--surface:#14241E;--ink:#EAF3EE;--muted:#9BB0A7;--line:#243A31;--green:#2FB57A;--onGreen:#06180F;--chip:#1B3027;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;line-height:1.45;padding:env(safe-area-inset-top,0) 0 calc(24px + env(safe-area-inset-bottom,0))}
+h1,h2,h3,.lt{font-family:'Bricolage Grotesque','DM Sans',sans-serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:8px}
+.logo{display:flex;align-items:center;gap:8px}.lt{font-weight:800;font-size:1.25rem;letter-spacing:-.02em}.lt b{color:var(--green)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--green);color:var(--onGreen)}
+.btn.alt{background:var(--chip);color:var(--ink)}.btn.sm{padding:8px 12px;font-size:.88rem}
+.hero{padding:26px 0 6px}.hero h1{font-size:clamp(2rem,7.5vw,3.4rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;max-width:13ch}
+.hero p{color:var(--muted);margin:10px 0 16px}
+.bar{display:flex;gap:8px;align-items:center;background:var(--surface);border:2px solid var(--ink);border-radius:16px;padding:6px 6px 6px 14px}
+.bar input{flex:1;min-width:0;border:0;background:transparent;font-size:1.05rem;padding:8px 0}.bar input:focus{outline:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px}.row h2{font-size:1.2rem}
+select.city{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 12px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(min-width:640px){.cats{grid-template-columns:repeat(6,1fr)}}
+.cat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 4px 10px;text-align:center;font-size:.78rem;font-weight:500;display:flex;flex-direction:column;gap:6px;align-items:center}
+.cat span{font-size:1.7rem;line-height:1}.cat[aria-pressed=true]{border-color:var(--green);background:var(--chip);font-weight:700}
+.list{display:grid;gap:10px}@media(min-width:700px){.list{grid-template-columns:1fr 1fr}}
+.card{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;width:100%}
+.av{width:60px;height:60px;border-radius:16px;flex:none;display:grid;place-items:center;background:var(--green);color:var(--onGreen);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.4rem}
+.nm{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vb{font-size:.72rem;background:var(--green);color:var(--onGreen);border-radius:99px;padding:2px 8px;font-weight:700}
+.sub{color:var(--muted);font-size:.86rem}.meta{display:flex;justify-content:space-between;margin-top:4px;font-size:.86rem;gap:8px}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px}
+dialog{border:0;border-radius:22px;padding:0;width:min(460px,calc(100% - 24px));max-height:92vh;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(5,15,10,.55)}.dg{padding:20px}.dg h3{font-size:1.3rem;margin-bottom:4px}
+.fld{display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);margin-top:8px}
+.x{float:right;background:var(--chip);border:0;border-radius:99px;width:34px;height:34px}
+.tabs{display:flex;gap:6px;margin:12px 0 4px}.tabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.msg{font-size:.9rem;margin-top:10px;min-height:1.2em}.msg.err{color:#C0392B}.msg.ok{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="logo"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="var(--green)"/><path d="M8 26V11l10 10 10-10v15" fill="none" stroke="var(--onGreen)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="11.5" r="3.4" fill="#F4B400"/></svg><span class="lt">Maestro<b>Hub</b></span></div>
+ <div id="auth"></div>
+</div></header>
+<main class="wrap">
+ <section class="hero"><h1>Who do you need today?</h1><p>Find trusted plumbers, barbers, mechanics and more, close to you.</p>
+  <div class="bar"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Search by name or service" aria-label="Search providers"><button class="btn" id="go">Search</button></div></section>
+ <div class="row"><h2>Browse services</h2></div><div class="cats" id="cats"></div>
+ <div class="row"><h2>Providers in <span id="cl">Abuja</span></h2>
+  <select class="city" id="city" aria-label="Choose your city"><option>Abuja</option><option>Lagos</option><option>Port Harcourt</option><option>Enugu</option><option>Kano</option><option>Ibadan</option></select></div>
+ <div class="list" id="list"></div>
+</main>
+
+<dialog id="ad"><div class="dg">
+ <button class="x" data-close aria-label="Close">✕</button>
+ <h3 id="at">Welcome to MaestroHub</h3><p class="sub">Browsing is free. Sign in to book, message and review.</p>
+ <div class="tabs"><button id="tIn" aria-pressed="true">Log in</button><button id="tUp" aria-pressed="false">Create account</button></div>
+ <form id="af"><input class="fld" id="nm" placeholder="Full name" autocomplete="name" hidden>
+  <input class="fld" id="em" type="email" placeholder="Email" autocomplete="email" required>
+  <input class="fld" id="pw" type="password" placeholder="Password (6+ characters)" minlength="6" autocomplete="current-password" required>
+  <select class="fld" id="rl" hidden><option value="customer">I need services</option><option value="provider">I offer services</option></select>
+  <button class="btn" style="width:100%;margin-top:12px" id="sub">Log in</button><div class="msg" id="am" role="status"></div></form>
+</div></dialog>
+
+<dialog id="pd"><div class="dg">
+ <button class="x" data-close aria-label="Close">✕</button>
+ <h3>Your provider profile</h3><p class="sub">Customers will see this. You can change it later.</p>
+ <form id="pf"><input class="fld" id="bn" placeholder="Business or professional name" required>
+  <select class="fld" id="pc" required></select>
+  <select class="fld" id="pcity"><option>Abuja</option><option>Lagos</option><option>Port Harcourt</option><option>Enugu</option><option>Kano</option><option>Ibadan</option></select>
+  <input class="fld" id="pn" placeholder="Neighbourhood, e.g. Wuse 2">
+  <textarea class="fld" id="pb" rows="3" placeholder="Describe your work and experience"></textarea>
+  <input class="fld" id="py" type="number" min="0" placeholder="Years of experience">
+  <input class="fld" id="pp" type="number" min="0" placeholder="Starting price in ₦ (leave empty if negotiable)">
+  <button class="btn" style="width:100%;margin-top:12px">Save profile</button><div class="msg" id="pm" role="status"></div></form>
+</div></dialog>
+
+<dialog id="vd"><div class="dg" id="vc"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SB=supabase.createClient("https://jdejrlajhvgqstobagmc.supabase.co","sb_publishable_UYr0xQJzjn5fs9gBRFSaeA_gAdlmkJK");
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cats=[],provs=[],cat="",user=null,mode="in";
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2600)};
+const naira=n=>"₦"+Number(n).toLocaleString("en-NG");
+
+async function loadCats(){
+ const{data}=await SB.from("categories").select("id,name,icon,group_name").order("group_name").order("name");
+ cats=data||[];
+ $("#cats").innerHTML=cats.map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="false"><span>${esc(c.icon)}</span>${esc(c.name)}</button>`).join("");
+ $("#pc").innerHTML=`<option value="">Choose your main service</option>`+cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+}
+async function loadProvs(){
+ $("#list").innerHTML=`<div class="empty">Loading…</div>`;
+ const{data,error}=await SB.from("provider_profiles").select("user_id,business_name,bio,city,neighbourhood,price_from,price_negotiable,available,verification_status,rating_avg,rating_count,years_experience,provider_services(category_id)").eq("city",$("#city").value);
+ if(error){$("#list").innerHTML=`<div class="empty">Could not load providers. Check your connection and try again.</div>`;return}
+ provs=data||[];render();
+}
+function render(){
+ const q=$("#q").value.trim().toLowerCase();
+ const r=provs.filter(p=>(!cat||p.provider_services.some(s=>s.category_id===cat))&&(!q||(p.business_name+" "+(p.bio||"")+" "+(p.neighbourhood||"")).toLowerCase().includes(q)));
+ $("#list").innerHTML=r.length?r.map(p=>`<button class="card" data-p="${p.user_id}"><div class="av">${esc(p.business_name[0]||"?")}</div><div style="flex:1;min-width:0"><div class="nm">${esc(p.business_name)}${p.verification_status==="verified"?'<span class="vb">✓ Verified</span>':""}</div><div class="sub">${esc(p.neighbourhood||p.city)}${p.years_experience?" · "+p.years_experience+" yrs":""}</div><div class="meta"><span>${p.rating_count?"★ "+p.rating_avg+" ("+p.rating_count+")":"New"}</span><span>${p.price_from?"From "+naira(p.price_from):"Price negotiable"}</span></div><div class="sub">${p.available?"🟢 Available":"⚪ Unavailable"}</div></div></button>`).join(""):`<div class="empty">No providers here yet. Be the first: create a provider account and set up your profile.</div>`;
+}
+function renderAuth(){
+ $("#auth").innerHTML=user?`<button class="btn sm alt" id="pbtn">My profile</button> <button class="btn sm" id="out">Log out</button>`:`<button class="btn sm" id="inb">Sign in</button>`;
+}
+function setMode(m){mode=m;$("#tIn").setAttribute("aria-pressed",m==="in");$("#tUp").setAttribute("aria-pressed",m==="up");$("#nm").hidden=$("#rl").hidden=m==="in";$("#nm").required=m==="up";$("#sub").textContent=m==="in"?"Log in":"Create account";$("#pw").autocomplete=m==="in"?"current-password":"new-password";$("#am").textContent=""}
+const say=(el,t,c)=>{el.textContent=t;el.className="msg "+(c||"")};
+
+document.addEventListener("click",async e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.hasAttribute("data-close"))t.closest("dialog").close();
+ else if(t.dataset.c){cat=cat===t.dataset.c?"":t.dataset.c;document.querySelectorAll(".cat").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cat));render()}
+ else if(t.dataset.p){const p=provs.find(x=>x.user_id===t.dataset.p);
+  $("#vc").innerHTML=`<button class="x" data-close aria-label="Close">✕</button><div style="display:flex;gap:12px;align-items:center"><div class="av">${esc(p.business_name[0])}</div><div><h3>${esc(p.business_name)}</h3><div class="sub">${esc(p.neighbourhood||"")} ${esc(p.city)}</div></div></div><p>${esc(p.bio||"No description yet.")}</p><div class="meta"><span>${p.rating_count?"★ "+p.rating_avg:"No reviews yet"}</span><span>${p.verification_status==="verified"?'<span class="vb">✓ Verified</span>':"Not yet verified"}</span></div><button class="btn" style="width:100%;margin-top:14px" id="req">Request this service</button>`;$("#vd").showModal()}
+ else if(t.id==="req"){$("#vd").close();if(!user){setMode("in");$("#ad").showModal()}else toast("Booking and chat arrive in the next stage")}
+ else if(t.id==="inb"){setMode("in");$("#ad").showModal()}
+ else if(t.id==="tIn")setMode("in");else if(t.id==="tUp")setMode("up");
+ else if(t.id==="out"){await SB.auth.signOut();toast("Logged out")}
+ else if(t.id==="pbtn")openProfile();
+ else if(t.id==="go")render();
+});
+$("#q").addEventListener("input",render);
+$("#city").addEventListener("change",()=>{$("#cl").textContent=$("#city").value;loadProvs()});
+
+$("#af").addEventListener("submit",async e=>{e.preventDefault();const m=$("#am");say(m,"Please wait…");$("#sub").disabled=true;
+ const email=$("#em").value.trim(),password=$("#pw").value;
+ let r;
+ if(mode==="in")r=await SB.auth.signInWithPassword({email,password});
+ else r=await SB.auth.signUp({email,password,options:{data:{full_name:$("#nm").value.trim(),role:$("#rl").value},emailRedirectTo:location.origin}});
+ $("#sub").disabled=false;
+ if(r.error)return say(m,r.error.message,"err");
+ if(mode==="up"&&!r.data.session)return say(m,"Account created. Check your email and tap the confirmation link, then log in.","ok");
+ $("#ad").close();toast(mode==="up"?"Welcome to MaestroHub!":"Logged in");
+ if(mode==="up"&&$("#rl").value==="provider")setTimeout(openProfile,400);
+});
+
+async function openProfile(){
+ const{data}=await SB.from("provider_profiles").select("*,provider_services(category_id)").eq("user_id",user.id).maybeSingle();
+ if(data){$("#bn").value=data.business_name;$("#pcity").value=data.city||"Abuja";$("#pn").value=data.neighbourhood||"";$("#pb").value=data.bio||"";$("#py").value=data.years_experience??"";$("#pp").value=data.price_from??"";$("#pc").value=data.provider_services[0]?.category_id||""}
+ say($("#pm"),"");$("#pd").showModal();
+}
+$("#pf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#pm");say(m,"Saving…");
+ const row={user_id:user.id,business_name:$("#bn").value.trim(),city:$("#pcity").value,state:$("#pcity").value,neighbourhood:$("#pn").value.trim()||null,bio:$("#pb").value.trim()||null,years_experience:$("#py").value?+$("#py").value:null,price_from:$("#pp").value?+$("#pp").value:null,price_negotiable:!$("#pp").value};
+ const ex=await SB.from("provider_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
+ let r;
+ if(ex.data){const{user_id,...upd}=row;r=await SB.from("provider_profiles").update(upd).eq("user_id",user.id)}
+ else r=await SB.from("provider_profiles").insert(row);
+ if(r.error)return say(m,r.error.message,"err");
+ await SB.from("provider_services").delete().eq("provider_id",user.id);
+ const s=await SB.from("provider_services").insert({provider_id:user.id,category_id:$("#pc").value});
+ if(s.error)return say(m,s.error.message,"err");
+ $("#pd").close();toast("Profile saved. Verification is a separate step.");$("#city").value=row.city;$("#cl").textContent=row.city;loadProvs();
+});
+
+SB.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;renderAuth()});
+SB.auth.getSession().then(({data})=>{user=data.session?.user||null;renderAuth()});
+loadCats();loadProvs();
+</script>
+</body>
+</html>
