@@ -269,5 +269,6 @@ SB.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;renderAuth()});
 SB.auth.getSession().then(({data})=>{user=data.session?.user||null;renderAuth()});
 loadCats();loadProvs();
 </script>
+<script src="chat.js"></script>
 </body>
 </html>
